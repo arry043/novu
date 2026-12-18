@@ -15,7 +15,11 @@ export function IsValidLocale(validationOptions?: ValidationOptions) {
           return result.isValid;
         },
         defaultMessage(args: ValidationArguments) {
-          const result = validateLocale(args.value, args.property);
+          // With { each: true }, args.value is the whole array; report the first invalid item.
+          const value = Array.isArray(args.value)
+            ? args.value.find((item) => !validateLocale(item, args.property).isValid)
+            : args.value;
+          const result = validateLocale(value, args.property);
 
           return result.errorMessage || `${args.property} must be a valid locale code`;
         },
